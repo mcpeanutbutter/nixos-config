@@ -5,6 +5,7 @@
   hashedPassword = "***REMOVED***";
   ssh = {
     personalPrivateKey = "~/.ssh/id_ed25519_personal";
+    workPrivateKey = "~/.ssh/id_ed25519_ingenium";
   };
   git = {
     name = "Jonas Schmoele";
