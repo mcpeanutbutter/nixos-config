@@ -21,6 +21,7 @@
             pkgs.unstable.godot
             gimp
             glab
+            google-chrome
             handbrake
             htop
             inkscape
