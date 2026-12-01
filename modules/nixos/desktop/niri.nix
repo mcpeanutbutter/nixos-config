@@ -78,6 +78,9 @@
           slurp
           wl-clipboard
 
+          # Output mirroring (niri has none built in): wl-mirror --fullscreen-output <ext> eDP-1
+          wl-mirror
+
           # System controls
           brightnessctl
           pamixer
