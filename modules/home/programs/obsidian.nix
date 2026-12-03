@@ -1,7 +1,7 @@
 {
   flake.modules.homeManager.base.imports = [
     (
-      { config, ... }:
+      { config, pkgs, ... }:
       let
         inherit (config.lib.stylix) colors;
         inherit (config.stylix) polarity;
@@ -12,6 +12,11 @@
 
         programs.obsidian = {
           enable = true;
+          # nixpkgs runs Obsidian on its default electron (45), but upstream ships
+          # 43: on 45 a frameless app:// request crashes main.js at startup
+          # ("Cannot read properties of undefined (reading 'origin')").
+          # TODO(unpin): drop once nixpkgs' default electron matches upstream's.
+          package = pkgs.obsidian.override { electron = pkgs.electron_43; };
           vaults.obsidian = {
             target = "Documents/obsidian";
             settings.corePlugins = [
