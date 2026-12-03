@@ -4,7 +4,7 @@
     (
       { pkgs, lib, ... }:
       let
-        codium = pkgs.unstable.vscodium;
+        codium = pkgs.vscodium;
         # Read marketplace extensions directly from the flake input — replaces
         # the legacy `vscode-extensions` extraSpecialArg.
         vsx = inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system};
@@ -15,8 +15,7 @@
         codiumVersion = lib.concatMapStringsSep "." (c: toString (lib.toIntBase10 c)) (
           lib.splitString "." codium.version
         );
-        compatible = vsx.forVSCodeVersion codiumVersion;
-        marketplace = compatible.vscode-marketplace;
+        marketplace = (vsx.forVSCodeVersion codiumVersion).vscode-marketplace;
         # JetBrains' Kotlin extension chmod +x's its bundled intellij-server
         # launcher at activation — EROFS on the read-only store, so the LSP
         # never starts. The store copy is already executable and the extension
@@ -90,10 +89,11 @@
 
             # Other languages
             ziglang.vscode-zig
-            # TODO(unpin): added 2026-11-20 — back to plain `rust-lang.rust-analyzer`
-            # once pkgs.unstable.vscodium >= 1.144 (marketplace build needs ^1.144.0
-            # and the set only carries the newest build, so it got filtered out).
-            compatible.open-vsx.rust-lang.rust-analyzer
+            # TODO(unpin): since 2026-12-03 — back to plain `rust-lang.rust-analyzer`
+            # once vscodium >= 1.144. The marketplace and Open VSX builds both need
+            # a newer engine, and nix-vscode-extensions only carries the newest
+            # build, so forVSCodeVersion filters them out; nixpkgs' own build fits.
+            pkgs.vscode-extensions.rust-lang.rust-analyzer
             ivandemchenko.roc-lang-unofficial
             golang.go
             myriad-dreamin.tinymist

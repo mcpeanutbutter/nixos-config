@@ -104,14 +104,14 @@ Nixpkgs inputs are always qualified — there is no bare `nixpkgs`. Most inputs
 track stable; the unstable channel is pulled in selectively via the
 `pkgs.unstable.*` overlay (see `modules/nixos/core/overlays.nix`).
 
-- `nixpkgs-stable` (nixos-26.05): Primary package source; most inputs `follows` it
-- `nixpkgs-unstable`: Unstable channel, exposed selectively as `pkgs.unstable.*` (nixd, vscodium, jetbrains-idea-oss, zed LSPs, noctalia + noctalia-greeter)
-- `home-manager` (release-26.05): User-space configuration management, integrated as NixOS module
+- `nixpkgs-stable` (nixos-26.11): Primary package source; most inputs `follows` it
+- `nixpkgs-unstable`: Unstable channel, exposed selectively as `pkgs.unstable.*` (ty, zed LSPs)
+- `home-manager` (release-26.11): User-space configuration management, integrated as NixOS module
 - `nix-vscode-extensions`: VSCode extensions (follows stable)
-- `nixvim` (nixos-26.05): Neovim configuration framework (follows stable)
-- `stylix`: System-wide theming (`nix-community/stylix` master — the `noctalia` v5 target only exists there; follows stable)
+- `nixvim` (nixos-26.11): Neovim configuration framework (follows stable)
+- `stylix`: System-wide theming (`nix-community/stylix` master — the `noctalia` v5 target only exists there, and there is no release-26.11 branch yet; follows stable)
 - `niri`: Niri compositor flake — provides the NixOS module and the build-time config validator; the niri *package* itself comes from `nixpkgs-stable` (`pkgs.niri`, currently 26.04, which has `background-effect` blur)
-- `noctalia`: Noctalia v5, native Wayland desktop shell (bar, launcher, notifications, lock, wallpaper). HM module `programs.noctalia`, TOML settings in `modules/home/noctalia/`, launched as a systemd user service, driven via `noctalia msg <verb>`. Colors come from the stylix `noctalia` target. The input supplies only the HM module; the package is `pkgs.unstable.noctalia` (binary-cached). Same for `noctalia-greeter`: input for its NixOS module, package from `pkgs.unstable.noctalia-greeter`.
+- `noctalia-greeter`: greetd greeter from the noctalia project. The input supplies its NixOS module; the package is nixpkgs' (binary-cached) `pkgs.noctalia-greeter`. Noctalia v5 itself (native Wayland desktop shell: bar, launcher, notifications, lock, wallpaper) needs no input: it uses Home Manager's own `programs.noctalia` module (since release-26.11), TOML settings in `modules/home/noctalia/`, launched as a systemd user service, driven via `noctalia msg <verb>`. Colors come from the stylix `noctalia` target; the package is the module's default, `pkgs.noctalia`.
 - `sops-nix`: Secrets management (age-encrypted)
 - `nix-flatpak` (commented out): declarative flatpaks in `modules/nixos/services/flatpak.nix`, used for Brave while nixpkgs had dropped it (2026-11-07 → 2026-11-10). Brave Origin now comes from nixpkgs again (`pkgs.brave-origin`, `modules/home/programs/brave.nix`).
 - `nixos-hardware`: Device-specific hardware optimizations (firmware updates, thermal management, SSD TRIM, GPU early KMS)

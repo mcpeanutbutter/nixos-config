@@ -15,9 +15,8 @@
       # and accounts-daemon for user lookup.
       services.displayManager.noctalia-greeter = {
         enable = true;
-        # Cached nixpkgs-unstable build instead of the input's from-source one;
-        # see programs.noctalia.package (modules/home/noctalia/enable.nix).
-        package = pkgs.unstable.noctalia-greeter;
+        # Cached nixpkgs build instead of the input's from-source default.
+        package = pkgs.noctalia-greeter;
         # Lets the shell's greeter_sync apply wallpaper/palette via polkit
         # without a password prompt.
         passwordless-sync-users = [ config.user.username ];
