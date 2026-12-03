@@ -18,7 +18,7 @@
             devenv
             drawio
             gdk
-            pkgs.unstable.godot
+            godot
             gimp
             glab
             google-chrome
@@ -26,7 +26,7 @@
             htop
             inkscape
             jdk
-            pkgs.unstable.jetbrains.idea
+            jetbrains.idea
             kind
             kubectl
             libreoffice
@@ -34,7 +34,7 @@
             lm_sensors
             mpv
             onefetch
-            pkgs.unstable.nixd
+            nixd
             nixfmt
             opentofu
             pdfarranger

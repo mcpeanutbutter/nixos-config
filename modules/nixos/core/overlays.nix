@@ -2,7 +2,7 @@
 {
   flake.modules.nixos.base.nixpkgs.overlays = [
     # Expose the unstable channel as `pkgs.unstable.*`. Used selectively
-    # for packages that need bleeding-edge versions (e.g. nixd, jetbrains-idea-oss).
+    # for packages that need bleeding-edge versions (e.g. ty, zed LSPs).
     (final: _prev: {
       unstable = import inputs.nixpkgs-unstable {
         system = final.stdenv.hostPlatform.system;

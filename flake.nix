@@ -4,7 +4,7 @@
   inputs = {
     # Nixpkgs — qualified names only (no bare nixpkgs).
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
 
     # Dendritic pattern: flake-parts + auto-import via import-tree
     flake-parts = {
@@ -15,7 +15,7 @@
 
     # Home manager
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
@@ -24,26 +24,19 @@
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
-    # master: the noctalia (v5) stylix target only exists there, not on release-26.05.
-    # TODO(unpin): pinned 2026-11-20 — newer master adds a prismlauncher target that sets
-    # programs.prismlauncher.themes, which HM release-26.05 lacks. Unpin once
-    # stylix guards it or HM 26.05 gains the option.
+    # master: the noctalia (v5) stylix target only exists there; stylix has
+    # no release-26.11 branch yet.
     stylix = {
-      url = "github:nix-community/stylix/3e27b6c499e507df6e3bb8eca3614f5c95e28140";
+      url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     # Niri compositor
     niri.url = "github:sodiboo/niri-flake";
 
-    # Noctalia v5 (native Wayland shell); HM module is programs.noctalia, TOML settings.
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
-    };
     # greetd greeter from the noctalia project; the shell syncs wallpaper +
     # palette into it.
     noctalia-greeter = {
