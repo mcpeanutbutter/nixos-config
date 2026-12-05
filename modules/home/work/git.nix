@@ -5,11 +5,11 @@ in
 {
   flake.modules.homeManager.work.imports = [
     (
-      { config, ... }:
+      { osConfig, ... }:
       {
         programs.git.includes = [
           {
-            path = config.sops.secrets.${workEmailSecret}.path;
+            path = osConfig.sops.secrets.${workEmailSecret}.path;
             condition = "gitdir:~/projects/work/";
           }
         ];

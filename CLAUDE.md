@@ -112,7 +112,7 @@ track stable; the unstable channel is pulled in selectively via the
 - `stylix`: System-wide theming (`nix-community/stylix` master — the `noctalia` v5 target only exists there, and there is no release-26.11 branch yet; follows stable)
 - `niri`: Niri compositor flake — provides the NixOS module and the build-time config validator; the niri *package* itself comes from `nixpkgs-stable` (`pkgs.niri`, currently 26.04, which has `background-effect` blur)
 - `noctalia-greeter`: greetd greeter from the noctalia project. The input supplies its NixOS module; the package is nixpkgs' (binary-cached) `pkgs.noctalia-greeter`. Noctalia v5 itself (native Wayland desktop shell: bar, launcher, notifications, lock, wallpaper) needs no input: it uses Home Manager's own `programs.noctalia` module (since release-26.11), TOML settings in `modules/home/noctalia/`, launched as a systemd user service, driven via `noctalia msg <verb>`. Colors come from the stylix `noctalia` target; the package is the module's default, `pkgs.noctalia`.
-- `sops-nix`: Secrets management (age-encrypted)
+- `sops-nix`: Secrets management (post-quantum age: hybrid ML-KEM-768 + X25519 `age1pq1…` recipients)
 - `nix-flatpak` (commented out): declarative flatpaks in `modules/nixos/services/flatpak.nix`, used for Brave while nixpkgs had dropped it (2026-11-07 → 2026-11-10). Brave Origin now comes from nixpkgs again (`pkgs.brave-origin`, `modules/home/programs/brave.nix`).
 - `nixos-hardware`: Device-specific hardware optimizations (firmware updates, thermal management, SSD TRIM, GPU early KMS)
 
@@ -134,7 +134,7 @@ track stable; the unstable channel is pulled in selectively via the
     ├── configurations/
     │   └── nixos.nix                      # configurations.nixos.<name>.module → flake.nixosConfigurations
     ├── meta/
-    │   ├── user.nix                       # typed options.user (username, ssh, git, hashedPassword)
+    │   ├── user.nix                       # typed options.user (username, ssh, git)
     │   └── hosts.nix                      # typed options.hosts.<name> (theme, hwmon/thermalZone, …)
     ├── hosts/
     │   ├── amateria/                      # Framework 16 — dual-boots Fedora; work machine
@@ -195,7 +195,7 @@ track stable; the unstable channel is pulled in selectively via the
 
 User and host data live as **typed top-level options** under `config.*`. Modules read them directly — no `specialArgs` pass-through.
 
-**User configuration** (`modules/meta/user.nix`): declares `options.user` (typed submodule with `username`, `fullName`, `homeDirectory`, `hashedPassword`, `ssh.{personalPrivateKey,workPrivateKey}`, `git.{name,emailOverrides}`) and populates `config.user`. Git email addresses are NOT in this file — they live in sops and are pulled in at activation time via `programs.git.includes`.
+**User configuration** (`modules/meta/user.nix`): declares `options.user` (typed submodule with `username`, `fullName`, `homeDirectory`, `ssh.{personalPrivateKey,workPrivateKey}`, `git.{name,emailOverrides}`) and populates `config.user`. Git email addresses are NOT in this file — they live in sops and are pulled in at activation time via `programs.git.includes`.
 
 **Host configuration** (`modules/meta/hosts.nix` + per-host `data.nix` files): declares `options.hosts.<name>` with `system`, `theme`, `stateVersion`, `subpixelLayout`, `thermalZone`, `hwmon`, `hardwareModule`. Each host's `modules/hosts/<host>/data.nix` populates one entry:
 
@@ -375,7 +375,8 @@ Common packages include:
 
 ### Security
 
-- Sops-nix for secrets management (age-encrypted, decrypted at activation time)
+- Sops-nix for secrets management (post-quantum hybrid age keys only, decrypted at activation time; host keys in `/var/lib/sops-nix/key.txt`, not derived from SSH keys)
+- No home-manager sops-nix: user-level secrets are NixOS `sops.secrets` with `owner = <username>` (declared next to their HM consumer, read via `osConfig.sops.secrets.<name>.path`). The user age key is editing-only, passphrase-protected at `~/.config/sops/age/keys.age`, used via `SOPS_AGE_KEY_CMD`
 - Git email addresses stored in sops secrets, not in Nix source files
 - BitDefender and ClamAV antivirus (configured in earlier commits)
 - Rootless Docker for container isolation
@@ -383,7 +384,7 @@ Common packages include:
 ## Notes
 
 - System state version: 25.05 (amateria, selenitic) / 25.11 (spire), declared in each host's `modules/hosts/<host>/data.nix`
-- User hashedPassword (yescrypt) is in `modules/meta/user.nix`
+- No password hash in the repo: `users.mutableUsers` is on, so the login password lives only in each host's `/etc/shadow` (set with `passwd`)
 - Unfree packages are allowed
 - Experimental features enabled: nix-command, flakes
 - Auto-optimise Nix store enabled

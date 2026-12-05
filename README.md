@@ -39,7 +39,7 @@ A modular NixOS configuration managed through Nix Flakes. Currently configured f
 
 This guide walks through adding a new machine to this configuration. Most of the work happens on an **existing machine** where the repo already lives — only hardware discovery and key placement require the new machine.
 
-> **Why sops matters**: `modules/home-manager/common` unconditionally imports `programs/sops`, which the `git` module (email identities) and `ssh` module (work config) depend on. This means every host needs the **user age key** at `~/.config/sops/age/keys.txt` — without it, the build fails. Separately, some hosts may also use **NixOS-level sops** (via `services/sops`) for system-level secrets like antivirus tokens — this uses the host's SSH key and is only needed if you import that module.
+> **Why sops matters**: every host decrypts its secrets (git identities, work SSH config, service tokens) at activation with its own **post-quantum host key** at `/var/lib/sops-nix/key.txt`, via NixOS sops-nix. Until that key is listed in `.sops.yaml` and the secret files are re-encrypted for it, activation can't decrypt them and the git/ssh includes are missing. The **user age key** is only needed to edit secrets (including adding a new host's key).
 
 ### Phase 1: Create the host configuration `[existing machine]`
 
@@ -147,67 +147,51 @@ These steps require the new hardware.
    nixos-generate-config --show-hardware-config > ~/nixos-config/hosts/<hostname>/hardware-configuration.nix
    ```
 
-4. **Place the user age key** — copy from your password manager or another machine:
+4. **Place the user age key** (needed to edit secrets, i.e. to add this host's key in Phase 3). It lives passphrase-protected at `~/.config/sops/age/keys.age`, never in plaintext. Copy the `AGE-SECRET-KEY-PQ-1…` line from your password manager, then:
 
    ```bash
    mkdir -p ~/.config/sops/age
-   # Paste or copy your key into ~/.config/sops/age/keys.txt
-   chmod 600 ~/.config/sops/age/keys.txt
+   wl-paste | nix-shell -p age --run "age -p -o ~/.config/sops/age/keys.age"
    ```
 
-   The key's public half must match the `&jonas` anchor in `.sops.yaml`. No changes to `.sops.yaml` are needed — the user key is already listed.
+   age asks for a passphrase. After the first switch, `SOPS_AGE_KEY_CMD` (set by `modules/home/core/sops.nix`) makes `sops` decrypt the key with `age -d`, prompting for the passphrase. Before that, export it by hand: `export SOPS_AGE_KEY_CMD="age -d $HOME/.config/sops/age/keys.age"`. The key's public half must match the `&jonas` anchor in `.sops.yaml`.
 
-   If you don't have a user age key yet (first-time setup):
+   If you don't have a user age key yet (first-time setup), generate a post-quantum one (`-pq`: hybrid ML-KEM-768 + X25519; classical `age1…` keys are not accepted in `.sops.yaml`) straight into the encrypted file, then copy the secret into your password manager (`age -d ~/.config/sops/age/keys.age`):
 
    ```bash
-   nix-shell -p age --run "age-keygen -o ~/.config/sops/age/keys.txt"
+   nix-shell -p age --run "age-keygen -pq | age -p -o ~/.config/sops/age/keys.age"
    ```
 
-   Then add the public key to `.sops.yaml` and run `sops updatekeys` on all secret files.
+   Then add the public key (printed by `age-keygen`) to `.sops.yaml` as the **first** recipient (sops tries recipients in order, so this keeps it to one passphrase prompt) and re-encrypt all secret files (see Phase 3, step 3).
 
-### Phase 3: NixOS-level sops setup `[both machines, optional]`
+### Phase 3: host key setup `[new machine]`
 
-**Skip this phase entirely** if the host's `default.nix` does not import `"${nixosModules}/services/sops"`. You only need this for hosts that run services requiring system-level secrets (e.g., BitDefender reads tokens from `secrets.yaml` at boot).
+Required on every host: user-level secrets (git identities, SSH config) are decrypted by NixOS sops-nix too.
 
-NixOS-level sops uses the **host's SSH ed25519 key** converted to age. There's a chicken-and-egg problem: sops-nix needs the host key to decrypt secrets at boot, but the key doesn't exist until openssh first starts. Solution: pre-generate the key.
+NixOS-level sops uses a **dedicated post-quantum age key** per host at `/var/lib/sops-nix/key.txt` (hybrid ML-KEM-768 + X25519). It is deliberately not derived from the SSH host key: `ssh-to-age` only yields classical X25519 keys. Do not use sops-nix's `sops.age.generateKey` either; it generates a classical key. The key has to exist before the first switch.
 
-1. **Generate the SSH host key** on the new machine:
+1. **Generate the host key** on the new machine:
 
    ```bash
-   sudo mkdir -p /etc/ssh
-   sudo ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key -N ""
+   sudo mkdir -p /var/lib/sops-nix
+   sudo nix-shell -p age --run "age-keygen -pq -o /var/lib/sops-nix/key.txt"
+   sudo nix-shell -p age --run "age-keygen -y /var/lib/sops-nix/key.txt"
    ```
 
-2. **Derive the age public key** from the new host's SSH key:
+   The second command prints the `age1pq1…` public key. Don't back the private key up: every copy can decrypt all secrets. If it is lost, generate a new one and replace the host's anchor (steps 2–3).
+
+2. **Add the host key to `.sops.yaml`** (on any machine with the user key, the new one included): a new `&<hostname> age1pq1…` anchor under `keys:` and `*<hostname>` in the `key_groups` age list.
+
+3. **Re-encrypt all secret files** for the new recipient set, with a fresh data key:
 
    ```bash
-   nix-shell -p ssh-to-age --run 'ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub'
+   sops updatekeys -y secrets/secrets.yaml
+   sops updatekeys -y secrets/ssh.yaml
+   sops rotate -i secrets/secrets.yaml
+   sops rotate -i secrets/ssh.yaml
    ```
 
-3. **Add the host key to `.sops.yaml`** (on the existing machine or any machine with the repo):
-
-   ```yaml
-   keys:
-     - &selenitic age15kvpw8grrnjn3e609rju5e0p5f3fs4gradxr36dh9mksl25g3vssz54v43
-     - &<hostname> age1... # public key from step 2
-     - &jonas age1dlcau98tlksg4xcg32rae7cyrhdxky8gtlagjhma5xprwfqqks2q7hs6k6
-   creation_rules:
-     - path_regex: secrets/.*\.yaml$
-       key_groups:
-         - age:
-             - *selenitic
-             - *<hostname>
-             - *jonas
-   ```
-
-4. **Re-encrypt all secret files** so the new host key can decrypt them:
-
-   ```bash
-   sops updatekeys secrets/secrets.yaml
-   sops updatekeys secrets/ssh.yaml
-   ```
-
-5. Commit and push the updated `.sops.yaml` and re-encrypted secrets.
+4. Commit and push the updated `.sops.yaml` and re-encrypted secrets.
 
 ### Phase 4: Deploy `[new machine]`
 
@@ -229,6 +213,8 @@ NixOS-level sops uses the **host's SSH ed25519 key** converted to age. There's a
    ```bash
    sudo NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --flake .#<hostname>
    ```
+
+   The config sets no login password (no hash in a public repo; `users.mutableUsers` stays on). The user created by the installer keeps its password. If the user didn't exist before, set one before logging out: `sudo passwd <username>`.
 
 4. **After first boot** — tune hardware-specific settings and rebuild:
    - **Monitor config**: check output names with `niri msg outputs` or `wlr-randr`, then update `programs.niri.settings.outputs` in `home/jonas/<hostname>/default.nix`.
@@ -280,8 +266,9 @@ You forgot `git add .` — flake can't see untracked files.
 
 **Sops decryption failure at activation**
 
-- Home-manager sops: check that `~/.config/sops/age/keys.txt` exists and its public key matches the `&jonas` entry in `.sops.yaml`.
-- NixOS-level sops: check that `/etc/ssh/ssh_host_ed25519_key` exists and its derived age key is in `.sops.yaml`. Ensure you ran `sops updatekeys` on all secret files.
+- Missing git identity / SSH include: these are user-owned NixOS sops secrets under `/run/secrets` (`ls -l /run/secrets/users/<username>/git`); see the NixOS-level check below.
+- `sops` can't decrypt when editing: check that `~/.config/sops/age/keys.age` exists, that `SOPS_AGE_KEY_CMD` is set (open a new shell after the first switch), and that `age -d ~/.config/sops/age/keys.age | age-keygen -y` matches the `&jonas` entry in `.sops.yaml`.
+- NixOS-level sops: check that `/var/lib/sops-nix/key.txt` exists and that `sudo age-keygen -y /var/lib/sops-nix/key.txt` matches the host's anchor in `.sops.yaml`. Ensure you ran `sops updatekeys` on all secret files.
 
 **"attribute '<hostname>' missing"**
 The hostname isn't in the `hosts` object or `nixosConfigurations` in `flake.nix`.
@@ -290,44 +277,40 @@ The hostname isn't in the `hosts` object or `nixosConfigurations` in `flake.nix`
 Regenerate hardware config: `nixos-generate-config --show-hardware-config > hosts/<hostname>/hardware-configuration.nix`, rebuild, and check for missing firmware packages.
 
 **Host reinstalled, sops broken**
-A reinstall generates a new SSH host key. Re-derive the age key with `ssh-to-age`, update `.sops.yaml`, and run `sops updatekeys` on all secret files.
+A reinstall wipes `/var/lib/sops-nix/key.txt`. Generate a new one (Phase 3, step 1), update `.sops.yaml`, and re-encrypt all secret files.
 
 ## Secrets Management
 
 ### Two-key model
 
-This configuration uses [sops-nix](https://github.com/Mic92/sops-nix) with two types of age keys:
+This configuration uses [sops-nix](https://github.com/Mic92/sops-nix) with **post-quantum age keys only**: hybrid ML-KEM-768 + X25519 (`age-keygen -pq`, public keys start with `age1pq1`). A file is only as strong as its weakest recipient, so `.sops.yaml` must never list a classical `age1…` key.
 
-| Type         | Derived from           | Used by                                                   | Purpose                                                                                 |
-| ------------ | ---------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **User key** | Standalone age key     | Home Manager sops (`modules/home-manager/programs/sops/`) | Decrypts user-level secrets (git emails, SSH config). Required on all hosts.            |
-| **Host key** | Host's SSH ed25519 key | NixOS-level sops (`modules/nixos/services/sops/`)         | Decrypts system-level secrets at boot. Only needed if importing the sops NixOS service. |
+| Type         | Generated with                            | Used by                                          | Purpose                                                                       |
+| ------------ | ----------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| **User key** | `age-keygen -pq`, kept in password manager | `sops` CLI only (`SOPS_AGE_KEY_CMD`)              | Editing secrets; not needed for activation                                   |
+| **Host key** | `age-keygen -pq` on the host              | NixOS sops (`modules/nixos/services/sops.nix`)   | Decrypts all secrets at activation; user-level ones are owned by the user     |
 
 ### Key reference
 
-| Key              | Path                            | Purpose                                                               |
-| ---------------- | ------------------------------- | --------------------------------------------------------------------- |
-| User private key | `~/.config/sops/age/keys.txt`   | Decrypts user-level secrets; also used to edit secrets via `sops` CLI |
-| Host private key | `/etc/ssh/ssh_host_ed25519_key` | Converted to age at boot to decrypt NixOS-level secrets               |
-| Public keys      | Listed in `.sops.yaml`          | Determine which keys can decrypt the secret files                     |
-
-### Current keys
-
-| Name        | Type | Age public key                                                   |
-| ----------- | ---- | ---------------------------------------------------------------- |
-| `selenitic` | Host | `age15kvpw8grrnjn3e609rju5e0p5f3fs4gradxr36dh9mksl25g3vssz54v43` |
-| `jonas`     | User | `age1dlcau98tlksg4xcg32rae7cyrhdxky8gtlagjhma5xprwfqqks2q7hs6k6` |
+| Key              | Path                          | Purpose                                                               |
+| ---------------- | ----------------------------- | --------------------------------------------------------------------- |
+| User private key | `~/.config/sops/age/keys.age` | Passphrase-protected (`age -p`); used by the `sops` CLI to edit secrets |
+| Host private key | `/var/lib/sops-nix/key.txt`   | Root-only; decrypts secrets at activation                             |
+| Public keys      | Listed in `.sops.yaml`        | Determine which keys can decrypt the secret files                     |
 
 ### Editing secrets
 
 ```bash
-# Edit secrets (requires user age key at ~/.config/sops/age/keys.txt):
+# Edit secrets (prompts for the passphrase of ~/.config/sops/age/keys.age):
 sops secrets/secrets.yaml
 sops secrets/ssh.yaml
 
-# After adding a new key to .sops.yaml, re-encrypt for all keys:
-sops updatekeys secrets/secrets.yaml
-sops updatekeys secrets/ssh.yaml
+# After changing keys in .sops.yaml, re-encrypt for the new recipient set
+# and rotate the data key (updatekeys alone keeps the old data key):
+sops updatekeys -y secrets/secrets.yaml
+sops updatekeys -y secrets/ssh.yaml
+sops rotate -i secrets/secrets.yaml
+sops rotate -i secrets/ssh.yaml
 ```
 
 Encrypted secret files (`secrets/*.yaml`) are safe to commit — only keys listed in `.sops.yaml` can decrypt them.

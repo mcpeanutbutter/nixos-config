@@ -1,10 +1,14 @@
+{ config, ... }:
 let
   bookmarksSecret = "qutebrowser/bookmarks";
 in
 {
+  # Decrypted by NixOS sops-nix, owned by the user; see modules/home/core/sops.nix.
+  flake.modules.nixos.base.sops.secrets.${bookmarksSecret}.owner = config.user.username;
+
   flake.modules.homeManager.base.imports = [
     (
-      { config, ... }:
+      { osConfig, ... }:
       {
         # Managed bookmarks live in sops (same `url title` line format as
         # qutebrowser's bookmarks/urls). HM has no bookmarks option, and a
@@ -13,8 +17,6 @@ in
         # list (:bookmark-add works), the sops set is laid on top, and
         # managed-bookmarks remembers the last sops set so entries removed
         # from sops get dropped rather than lingering as "local".
-        sops.secrets.${bookmarksSecret} = { };
-
         programs.qutebrowser = {
           # enable = true;
           enable = false;
@@ -48,7 +50,7 @@ in
 
 
             _merge_managed_bookmarks(
-                pathlib.Path("${config.sops.secrets.${bookmarksSecret}.path}"),
+                pathlib.Path("${osConfig.sops.secrets.${bookmarksSecret}.path}"),
                 config.configdir / "bookmarks" / "urls",
                 config.datadir / "managed-bookmarks",
             )
