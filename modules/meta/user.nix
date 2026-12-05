@@ -6,7 +6,6 @@
         username = lib.mkOption { type = lib.types.str; };
         fullName = lib.mkOption { type = lib.types.str; };
         homeDirectory = lib.mkOption { type = lib.types.str; };
-        hashedPassword = lib.mkOption { type = lib.types.str; };
 
         ssh = lib.mkOption {
           type = lib.types.submodule {
@@ -39,7 +38,6 @@
     username = "jonas";
     fullName = "Jonas Schmoele";
     homeDirectory = "/home/jonas";
-    hashedPassword = "***REMOVED***";
     ssh = {
       personalPrivateKey = "~/.ssh/id_ed25519_personal";
       workPrivateKey = "~/.ssh/id_ed25519_ingenium";

@@ -5,7 +5,7 @@ in
 {
   flake.modules.homeManager.work.imports = [
     (
-      { config, ... }:
+      { osConfig, ... }:
       {
         # The bastion block in secrets/ssh.yaml carries ControlMaster auto +
         # ControlPath /run/user/%i/ssh-%C + ControlPersist 4h. Multiplexing is
@@ -14,7 +14,7 @@ in
         # hop stays un-multiplexed so every VM/gitlab connection still requires
         # the work key's passphrase by hand.
         programs.ssh.includes = [
-          config.sops.secrets."work-config".path
+          osConfig.sops.secrets."work-config".path
         ];
         programs.ssh.settings."gitlab.bbf-it.at" = {
           IdentityFile = workPrivateKey;

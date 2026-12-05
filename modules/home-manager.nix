@@ -17,7 +17,6 @@
 
       sharedModules = [
         inputs.nixvim.homeModules.nixvim
-        inputs.sops-nix.homeModules.sops
       ];
 
       users.${config.user.username} = {

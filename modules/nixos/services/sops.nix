@@ -4,6 +4,9 @@
     imports = [ inputs.sops-nix.nixosModules.sops ];
 
     sops.defaultSopsFile = ../../../secrets/secrets.yaml;
-    sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    # Dedicated post-quantum age key (`age-keygen -pq`), not derived from the
+    # SSH host key: ssh-to-age can only produce classical X25519 keys.
+    sops.age.keyFile = "/var/lib/sops-nix/key.txt";
+    sops.age.sshKeyPaths = [ ];
   };
 }
