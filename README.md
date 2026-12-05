@@ -154,7 +154,7 @@ These steps require the new hardware.
    wl-paste | nix-shell -p age --run "age -p -o ~/.config/sops/age/keys.age"
    ```
 
-   age asks for a passphrase. After the first switch, `SOPS_AGE_KEY_CMD` (set by `modules/home/core/sops.nix`) makes `sops` decrypt the key with `age -d`, prompting for the passphrase. Before that, export it by hand: `export SOPS_AGE_KEY_CMD="age -d $HOME/.config/sops/age/keys.age"`. The key's public half must match the `&jonas` anchor in `.sops.yaml`.
+   age asks for a passphrase. After the first switch, `SOPS_AGE_KEY_CMD` (set by `modules/home/core/sops.nix`) makes `sops` decrypt the key with `age -d`, prompting for the passphrase. Before that (and in shells opened before the switch), `age` is usually not on `PATH`: run `sops` inside `nix shell nixpkgs#age` after `export SOPS_AGE_KEY_CMD="age -d $HOME/.config/sops/age/keys.age"`. Without a working command sops gives no prompt, just "no master key was able to decrypt". The key's public half must match the `&jonas` anchor in `.sops.yaml`.
 
    If you don't have a user age key yet (first-time setup), generate a post-quantum one (`-pq`: hybrid ML-KEM-768 + X25519; classical `age1…` keys are not accepted in `.sops.yaml`) straight into the encrypted file, then copy the secret into your password manager (`age -d ~/.config/sops/age/keys.age`):
 
