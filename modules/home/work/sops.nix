@@ -1,14 +1,16 @@
 { config, ... }:
 let
-  workEmailSecret = "users/${config.user.username}/git/work";
+  username = config.user.username;
 in
 {
-  flake.modules.homeManager.work = {
-    # SSH host include comes from a separate sops file (ssh.yaml at the repo
-    # root) — keeps SSH-secret rotation independent of git emails.
-    sops.secrets."work-config" = {
+  # Decrypted by NixOS sops-nix, owned by the user; see modules/home/core/sops.nix.
+  flake.modules.nixos.work.sops.secrets = {
+    # SSH host include comes from a separate sops file (ssh.yaml) — keeps
+    # SSH-secret rotation independent of git emails.
+    "work-config" = {
       sopsFile = ../../../secrets/ssh.yaml;
+      owner = username;
     };
-    sops.secrets.${workEmailSecret} = { };
+    "users/${username}/git/work".owner = username;
   };
 }
