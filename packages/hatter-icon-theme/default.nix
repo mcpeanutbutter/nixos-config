@@ -3,47 +3,48 @@
   stdenvNoCC,
   fetchFromGitHub,
   gtk3,
+  rsync,
   hicolor-icon-theme,
 }:
 
 stdenvNoCC.mkDerivation {
   pname = "hatter-icon-theme";
-  version = "unstable-2026-09-07";
+  version = "unstable-2026-12-08";
 
   src = fetchFromGitHub {
     owner = "Mibea";
     repo = "Hatter";
-    rev = "ab23bbcec8bd5a9d507adc9968a7a54998700fc2";
-    hash = "sha256-punDSFCq0U1sbJ+nIKWroobxUZqsYgK8boohCbakE9E=";
+    rev = "0ede7d32dfa88b9ab45a5c1aba364746b632c04c";
+    hash = "sha256-m+XZpkQjgsfSJniUutnUnGovaQ0AXaBxbAtHuoNaLG4=";
   };
 
-  nativeBuildInputs = [ gtk3 ];
+  nativeBuildInputs = [
+    gtk3
+    rsync
+  ];
 
   propagatedBuildInputs = [ hicolor-icon-theme ];
 
   dontDropIconThemeCache = true;
   dontBuild = true;
 
+  # Remove dangling symlinks (upstream has some broken cross-references)
+  # before build.sh copies them and writes the icon caches.
+  postPatch = ''
+    find Hatter Building-blocks -xtype l -delete
+    patchShebangs build.sh
+  '';
+
+  # Hatter plus its colour variants (Hatter-<Colour>, Hatter-Yaru-<Colour>),
+  # which inherit Hatter and only override folders, devices and mimetypes.
   installPhase = ''
     runHook preInstall
-
-    mkdir -p $out/share/icons
-    cp -a Hatter $out/share/icons/Hatter
-    cp -a Hatter-kde $out/share/icons/Hatter-kde
-    cp -a Hatter-kde-dark $out/share/icons/Hatter-kde-dark
-
-    # Remove dangling symlinks (upstream has some broken cross-references)
-    find $out/share/icons -xtype l -delete
-
-    gtk-update-icon-cache --force $out/share/icons/Hatter
-    gtk-update-icon-cache --force $out/share/icons/Hatter-kde
-    gtk-update-icon-cache --force $out/share/icons/Hatter-kde-dark
-
+    ./build.sh --all --dest $out/share/icons
     runHook postInstall
   '';
 
   meta = {
-    description = "Hatter - rounded square icon theme (GNOME, KDE and KDE dark variants)";
+    description = "Hatter - rounded square icon theme, with colour variants";
     homepage = "https://github.com/Mibea/Hatter";
     license = lib.licenses.gpl3Plus;
     platforms = lib.platforms.linux;

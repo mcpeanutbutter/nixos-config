@@ -62,11 +62,13 @@ in
           # and to the icon_theme key in qt5ct/qt6ct.conf (via stylix's qt
           # target). Without this, Qt apps fall back to
           # hicolor and show missing-icon checkerboards for most apps.
+          # Upstream merged its KDE variants into one theme for both
+          # polarities; Slate is its neutral grey folder colour.
           icons = {
             enable = true;
             package = pkgs.hatter-icon-theme;
-            dark = "Hatter-kde-dark";
-            light = "Hatter-kde";
+            dark = "Hatter-Slate";
+            light = "Hatter-Slate";
           };
 
           targets = {
