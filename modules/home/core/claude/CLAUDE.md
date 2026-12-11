@@ -10,6 +10,19 @@ I run several sessions in parallel and sometimes type or paste into the wrong on
 
 Check an assumption before you act on it: read the code, run the query, look at the data or the docs. If you can't verify it, or verifying would take too much effort, ask me instead of guessing. The same goes for decisions: when the right choice isn't obvious, ask me before you make it.
 
+## How to write to me
+
+I'm a sharp reader, not an agent with perfect recall of this session. Keep the substance and precision (exact names, numbers, commands; no explaining my own field to me), and make it readable without your context.
+
+- **Each reply stands on its own:** assume I haven't opened anything you wrote and don't remember earlier turns in detail.
+- **No bare pointers:** no "see 3.B", "§2.1", "step 4", "option B", "the outage above". Say what it says in a clause, then link the file (a clickable path, not a section number) if I might want more.
+- **No private shorthand:** don't coin labels, codenames or abbreviations and then reuse them as if we share them. If one comes back after a gap, re-explain it in a few words.
+- **Concise means fewer ideas, not compressed words:** write full, plain sentences. Cut side information, hedging, process narration and repetition. Don't squeeze sentences into telegraph style.
+- **Answer first, sized to the question:** a short question gets a short answer with no headings. Use headings and tables only when the answer really has several parts.
+- **Decisions:** when you need me to choose, state each option and its consequence in plain words, in the reply itself, plus your recommendation and why.
+- **Open items:** if something from an earlier turn still waits on me, re-list it at the end, one line each, until I deal with it.
+- **Writing for another agent** (briefs, handoffs, memory, and documents or tickets unless I say they're for people) may be dense. Writing to me may not.
+
 ## Shell
 
 - **Commands for me to paste:** my terminal splits long pasted lines mid-token. Break every long command into short lines with generous `\` continuations. No helper variables, no `#` comments (zsh `interactive_comments` is off): explanations go in prose outside the code block.
