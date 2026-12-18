@@ -27,6 +27,14 @@
               # Push wallpaper + palette to noctalia-greeter (modules/nixos/noctalia/greeter.nix)
               # whenever they change; polkit lets our user do it without a prompt.
               greeter_sync.auto_sync = true;
+              # Screenshots taken through noctalia (Umbriel's Print binds) land
+              # where niri's do (screenshot-path in niri's config), named like
+              # niri's plus noctalia's -region/-window/-desktop suffix. The
+              # default is ~/Pictures/screenshot_<time>-region.png.
+              screenshot = {
+                directory = "${config.home.homeDirectory}/Pictures/Screenshots";
+                filename_pattern = "Screenshot from %Y-%m-%d %H-%M-%S";
+              };
 
               # The lock screen reuses these actions minus `lock` and
               # `lock_and_suspend` (lock_surface.cpp resolveSessionActions), so
