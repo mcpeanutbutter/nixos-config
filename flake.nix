@@ -52,6 +52,14 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Luciole, noctalia's file manager (modules/home/programs/luciole.nix). Not
+    # in nixpkgs: the package and its Home Manager module come from here. Built
+    # locally (no binary cache); needs a C++23 toolchain, hence unstable.
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # Secrets management
     sops-nix = {
       url = "github:Mic92/sops-nix";

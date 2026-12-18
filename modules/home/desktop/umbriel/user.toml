@@ -45,6 +45,17 @@ curve = "spring:1,3600"
 corner_radius = 12
 border_width = 3
 
+# niri's blur defaults (niri-config Blur::default): both are dual Kawase,
+# niri's `offset` is Umbriel's `radius`. The packaged config has 2 passes,
+# radius 3, and dims the blur (brightness/contrast 0.9, saturation 1.1).
+[appearance.blur]
+passes = 3
+radius = 3
+noise = 0.02
+saturation = 1.5
+brightness = 1.0
+contrast = 1.0
+
 # Mirrors niri's shadow: 12px blur, (0, 2) offset. Colour: config.toml.
 [appearance.shadow]
 softness = 12

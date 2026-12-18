@@ -25,6 +25,7 @@
 
               window-rule {
                   match app-id="^com\\.mitchellh\\.ghostty$"
+                  match app-id="^dev\\.noctalia\\.luciole$"
                   background-effect {
                       blur true
                   }

@@ -115,6 +115,7 @@ track stable; the unstable channel is pulled in selectively via the
 - `sops-nix`: Secrets management (post-quantum age: hybrid ML-KEM-768 + X25519 `age1pq1…` recipients)
 - `nix-flatpak` (commented out): declarative flatpaks in `modules/nixos/services/flatpak.nix`, used for Brave while nixpkgs had dropped it (2026-11-07 → 2026-11-10). Brave Origin now comes from nixpkgs again (`pkgs.brave-origin`, `modules/home/programs/brave.nix`).
 - `umbriel`: noctalia's own Wayland compositor, a second session next to niri. The input supplies only its Home Manager module (`programs.umbriel.settings` → `~/.config/umbriel/config.toml`, `package = null`); the package (`pkgs.unstable.umbriel`, 1.x) and the session/portal come from nixpkgs' NixOS `programs.umbriel` module. Follows `nixpkgs-unstable`.
+- `luciole`: noctalia's native Wayland file manager, installed next to Nemo (Nemo stays the folder default, GTK the file picker). Not in nixpkgs: the input supplies the package and its Home Manager module (`modules/home/programs/luciole.nix`). Built locally, no binary cache. Colours: stylix has no target, so noctalia's built-in Luciole template (the only template enabled) writes `~/.config/luciole/colors.toml` from the stylix palette. Follows `nixpkgs-unstable`.
 - `nixos-hardware`: Device-specific hardware optimizations (firmware updates, thermal management, SSD TRIM, GPU early KMS)
 
 **Directory Structure**:
@@ -184,7 +185,7 @@ track stable; the unstable channel is pulled in selectively via the
         │   ├── mako.nix swww.nix fuzzel.nix hyprlock.nix gtk.nix
         │   └── xdg.nix                    # GNOME Text Editor + Nemo + mimeApps defaults
         ├── programs/                      # GUI applications — flake.modules.homeManager.base
-        │   ├── brave.nix obsidian.nix vesktop.nix
+        │   ├── brave.nix luciole.nix obsidian.nix vesktop.nix
         │   ├── ghostty.nix vscode.nix zed.nix
         └── work/                          # flake.modules.homeManager.work
             └── git.nix ssh.nix sops.nix waybar.nix      # work git includes, ssh key, BSC widget
@@ -392,3 +393,7 @@ Common packages include:
 - Unfree packages are allowed
 - Experimental features enabled: nix-command, flakes
 - Auto-optimise Nix store enabled
+
+## TODO
+
+- **Luciole colours via stylix:** once stylix has a `luciole` target (check `modules/` in the stylix input after `nix flake update stylix`), enable it (`stylix.targets.luciole.enable`, or rely on autoEnable) and drop the noctalia template workaround: set `theme.templates.enable_builtin_templates = false` and remove `builtin_ids = [ "luciole" ]` in `modules/home/noctalia/enable.nix`, then update the comments in `modules/home/programs/luciole.nix` and the `luciole` input bullet above.

@@ -65,9 +65,13 @@
               ];
             };
 
-            # Stylix owns GTK/Qt/terminal theming.
+            # Stylix owns GTK/Qt/terminal theming. Luciole is the exception:
+            # stylix has no target for it, so noctalia's built-in template
+            # writes ~/.config/luciole/colors.toml from the stylix palette
+            # above (Luciole reloads it live).
             theme.templates = {
-              enable_builtin_templates = false;
+              enable_builtin_templates = true;
+              builtin_ids = [ "luciole" ];
               enable_community_templates = false;
             };
 
