@@ -114,6 +114,7 @@ track stable; the unstable channel is pulled in selectively via the
 - `noctalia-greeter`: greetd greeter from the noctalia project. The input supplies its NixOS module; the package is nixpkgs' (binary-cached) `pkgs.noctalia-greeter`. Noctalia v5 itself (native Wayland desktop shell: bar, launcher, notifications, lock, wallpaper) needs no input: it uses Home Manager's own `programs.noctalia` module (since release-26.11), TOML settings in `modules/home/noctalia/`, launched as a systemd user service, driven via `noctalia msg <verb>`. Colors come from the stylix `noctalia` target; the package is the module's default, `pkgs.noctalia`.
 - `sops-nix`: Secrets management (post-quantum age: hybrid ML-KEM-768 + X25519 `age1pq1…` recipients)
 - `nix-flatpak` (commented out): declarative flatpaks in `modules/nixos/services/flatpak.nix`, used for Brave while nixpkgs had dropped it (2026-11-07 → 2026-11-10). Brave Origin now comes from nixpkgs again (`pkgs.brave-origin`, `modules/home/programs/brave.nix`).
+- `umbriel`: noctalia's own Wayland compositor, a second session next to niri. The input supplies only its Home Manager module (`programs.umbriel.settings` → `~/.config/umbriel/config.toml`, `package = null`); the package (`pkgs.unstable.umbriel`, 1.x) and the session/portal come from nixpkgs' NixOS `programs.umbriel` module. Follows `nixpkgs-unstable`.
 - `nixos-hardware`: Device-specific hardware optimizations (firmware updates, thermal management, SSD TRIM, GPU early KMS)
 
 **Directory Structure**:
@@ -163,7 +164,8 @@ track stable; the unstable channel is pulled in selectively via the
     │   │   ├── sops.nix stylix.nix clamav.nix flatpak.nix
     │   │   └── containers.nix docker.nix
     │   ├── desktop/
-    │   │   └── niri.nix                   # niri-flake nixos module + greetd + xdg-portal + polkit + waybar/etc packages
+    │   │   ├── niri.nix                   # niri-flake nixos module + greetd + xdg-portal + polkit + waybar/etc packages
+    │   │   └── umbriel.nix                # second session: nixpkgs programs.umbriel + umbriel-portals.conf
     │   └── work/                          # flake.modules.nixos.work — only amateria imports
     │       └── bitdefender.nix netbird.nix glpi-agent.nix mercury-license-lo.nix
     └── home/
@@ -177,6 +179,7 @@ track stable; the unstable channel is pulled in selectively via the
         │   └── nixvim/                    # multi-file nixvim subtree (enable, keymaps, autocommands, lsp, plugins/*)
         ├── desktop/                       # niri compositor user side — flake.modules.homeManager.base
         │   ├── niri/                      # enable, keybindings, power-menu
+        │   ├── umbriel/                   # enable (Nix-computed config.toml), user.toml (hand-edited, out of store), gaps, workspaces
         │   ├── waybar.nix waybar.css      # status bar + base16 stylix CSS
         │   ├── mako.nix swww.nix fuzzel.nix hyprlock.nix gtk.nix
         │   └── xdg.nix                    # GNOME Text Editor + Nemo + mimeApps defaults
@@ -308,6 +311,7 @@ The configuration uses **Niri**, a scrollable-tiling Wayland compositor:
 
 - Display manager: greetd with `noctalia-greeter` (`modules/nixos/noctalia/greeter.nix`); the shell syncs wallpaper + palette into it
 - Compositor: Niri with custom keybindings and window rules
+- Second compositor: Umbriel (pick it in the greeter). The Nix-generated `~/.config/umbriel/config.toml` holds only computed values (stylix colours, cursor, keyboard, per-host outputs in `modules/hosts/<host>/displays.nix`, the hub workspace) and includes, in order, the packaged defaults (minus the bare-Super launcher bind) and `modules/home/desktop/umbriel/user.toml`. That file holds keybinds, window rules and the look; it is an out-of-store symlink (`~/.config/umbriel/user.toml`), so edit it in place: Umbriel reloads on save, no rebuild. Later files win per key; `[[window_rule]]` lists accumulate. Check with `umbriel config validate`.
 - Status bar: Waybar with custom styling
 - Launcher: Fuzzel
 - Notifications: Mako

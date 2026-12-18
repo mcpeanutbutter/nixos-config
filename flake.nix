@@ -44,6 +44,14 @@
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
+    # Umbriel (noctalia's compositor), a second session next to niri. Used for
+    # its Home Manager module only; the package and the NixOS module come from
+    # nixpkgs (modules/nixos/desktop/umbriel.nix).
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # Secrets management
     sops-nix = {
       url = "github:Mic92/sops-nix";

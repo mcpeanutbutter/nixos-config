@@ -55,11 +55,15 @@
 
         # Replace niri-flake's broken polkit-kde-agent with polkit-gnome
         # (polkit-kde-agent fails to register with the host portal outside Plasma).
+        # Also started by the Umbriel session (modules/nixos/desktop/umbriel.nix).
         systemd.user.services.niri-flake-polkit = lib.mkForce {
           description = "PolicyKit Authentication Agent";
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
-          wantedBy = [ "niri.service" ];
+          wantedBy = [
+            "niri.service"
+            "umbriel.service"
+          ];
           serviceConfig = {
             ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
             Type = "simple";

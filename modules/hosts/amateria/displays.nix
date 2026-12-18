@@ -1,7 +1,26 @@
 { config, ... }:
 {
-  configurations.nixos.amateria.module.home-manager.users.${config.user.username}.programs.niri.settings =
-    {
+  configurations.nixos.amateria.module.home-manager.users.${config.user.username}.programs = {
+    umbriel = {
+      settings.output = {
+        "eDP-1" = {
+          mode = "2560x1600@165";
+          scale = 1.25;
+        };
+        "DP-3" = {
+          mode = "3840x2160@120";
+          position = [
+            2048
+            0
+          ];
+          scale = 1.1;
+        };
+      };
+      # Same pin as niri's hub below.
+      workspaces.hub.home_output = "DP-3";
+    };
+
+    niri.settings = {
       outputs = {
         "eDP-1" = {
           mode = {
@@ -32,4 +51,5 @@
       # output and moves it back when DP-3 returns.
       workspaces.hub.open-on-output = "DP-3";
     };
+  };
 }

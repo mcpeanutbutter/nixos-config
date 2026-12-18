@@ -1,0 +1,161 @@
+# Hand-tuned Umbriel settings. ~/.config/umbriel/user.toml is an out-of-store
+# symlink to this file (modules/home/desktop/umbriel/enable.nix): edit it in
+# place and Umbriel reloads on save, no rebuild needed.
+#
+# Load order: Umbriel's packaged defaults (minus the bare-Super launcher), then
+# this file, then the Nix-generated config.toml (stylix colours, cursor,
+# keyboard, per-host outputs, the hub workspace). Later files win per key; rule
+# lists ([[window_rule]]) accumulate. Check after editing:
+#   umbriel config validate
+#
+# Docs: https://docs.noctalia.dev/umbriel/ (actions: /actions/, binds: /keybinds/)
+
+# Look: the values from modules/home/desktop/niri/enable.nix.
+[layout]
+gap = 16
+extent_presets = [0.25, 0.333, 0.5, 0.667]
+
+[layout.struts]
+left = 24
+right = 24
+top = 0
+bottom = 24
+
+[layout.scrolling]
+# center_underfull_strip (default true) already centres a lone column, like
+# niri's always-center-single-column.
+default_extent_fraction = 0.333
+
+[appearance]
+corner_radius = 12
+border_width = 3
+
+# Mirrors niri's shadow: 12px blur, (0, 2) offset. Colour: config.toml.
+[appearance.shadow]
+softness = 12
+offset_x = 0
+offset_y = 2
+
+# The packaged config blurs every window, but GTK 4 apps (ghostty) send an
+# empty ext_background_effect region, which turns blur off even under a rule.
+# Ignore ghostty's request so the rule applies.
+[[window_rule]]
+match.app_id = '^com\.mitchellh\.ghostty$'
+blur = true
+blur_client_requests = false
+
+# Teams and Obsidian open on hub (declared in Nix, per host); same app-ids as
+# the niri rule in modules/home/desktop/niri/workspaces.nix.
+[[window_rule]]
+match.app_id = '^brave-teams\.cloud\.microsoft'
+default_workspace = "hub"
+
+[[window_rule]]
+match.app_id = '^md\.Obsidian$'
+default_workspace = "hub"
+
+# Overrides of the packaged binds, by chord: the niri binds
+# (modules/home/desktop/niri/keybindings.nix) work here too, except
+# consume/expel. Packaged binds on keys niri doesn't use stay. No Umbriel
+# action for niri's Mod+Ctrl+R (reset height), Mod+Ctrl+C (centre visible
+# columns), Mod+Ctrl+F (expand to available width), Mod+Shift+N (rename
+# workspace). `spawn` runs the rest of the string through the shell.
+[keybinds]
+# Applications
+"Mod+T" = { action = "spawn ghostty +new-window", repeat = false }
+"Mod+Return" = { action = "spawn ghostty +new-window", repeat = false }
+"Mod+B" = { action = "spawn brave-origin", repeat = false }
+"Mod+A" = { action = "spawn brave-origin --app=https://claude.ai/", repeat = false }
+
+# Noctalia: launcher (the packaged bare-Super bind is removed), lock, session menu
+"Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+X" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+Alt+X" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+
+# Media keys the defaults leave out (the rest go through `noctalia msg`)
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86AudioStop" = { action = "spawn playerctl stop", allow_when_locked = true }
+
+# Column and window navigation (Mod+H/J/K/L are packaged defaults too)
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Shift+WheelDown" = { action = "window-focus-right", cooldown_ms = 150 }
+"Mod+Shift+WheelUp" = { action = "window-focus-left", cooldown_ms = 150 }
+
+# Column and window movement
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+"Mod+Ctrl+Shift+WheelDown" = { action = "column-move-right", cooldown_ms = 150 }
+"Mod+Ctrl+Shift+WheelUp" = { action = "column-move-left", cooldown_ms = 150 }
+
+# Monitors
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+"Mod+Shift+Ctrl+H" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+J" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+K" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+L" = "column-move-to-output-right"
+
+# Workspaces (Mod+1..9 are packaged defaults too)
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+Shift+I" = "workspace-move-up"
+"Mod+Tab" = { action = "workspace-focus-last", repeat = false }
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+
+# Sizing
+"Mod+Shift+R" = "window-cycle-secondary-extent"
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+C" = { action = "column-center", repeat = false }
+
+# Floating
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
+
+# Screenshots (noctalia; the defaults bind none)
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+
+# Session and misc
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Shift+E" = { action = "session-quit", repeat = false }
+"Mod+Shift+P" = { action = "dpms-off", repeat = false }
+# Gap presets (modules/home/desktop/umbriel/gaps.nix)
+"Mod+Shift+G" = { action = "spawn umbriel-cycle-gaps", repeat = false }
+# Keybind cheatsheet, on niri's hotkey-overlay key
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# Per-workspace layout (unbound by default)
+"Mod+Alt+1" = { action = "workspace-set-layout scrolling", repeat = false }
+"Mod+Alt+2" = { action = "workspace-set-layout dwindle", repeat = false }
+"Mod+Alt+3" = { action = "workspace-set-layout master", repeat = false }
+"Mod+Alt+4" = { action = "workspace-set-layout stacking", repeat = false }
+# Dwindle: flip the focused split's direction (commented out upstream)
+"Mod+Alt+T" = { action = "layout-toggle-split", repeat = false }
