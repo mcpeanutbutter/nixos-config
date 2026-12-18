@@ -185,7 +185,7 @@ track stable; the unstable channel is pulled in selectively via the
         │   └── xdg.nix                    # GNOME Text Editor + Nemo + mimeApps defaults
         ├── programs/                      # GUI applications — flake.modules.homeManager.base
         │   ├── brave.nix obsidian.nix vesktop.nix
-        │   ├── ghostty.nix kitty.nix vscode.nix zed.nix
+        │   ├── ghostty.nix vscode.nix zed.nix
         └── work/                          # flake.modules.homeManager.work
             └── git.nix ssh.nix sops.nix waybar.nix      # work git includes, ssh key, BSC widget
 ```
@@ -374,7 +374,7 @@ Common packages include:
 - Languages: JDK, Python (poetry), Node.js tooling
 - Infrastructure: Terraform/OpenTofu, Ansible
 - Editors: VSCode, Neovim (nixvim), JetBrains IDEA
-- Terminals: Ghostty, Kitty
+- Terminal: Ghostty
 - Containers: Docker (rootless), Podman
 
 ### Security

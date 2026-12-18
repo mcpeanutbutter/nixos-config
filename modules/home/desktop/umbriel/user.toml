@@ -26,6 +26,21 @@ bottom = 24
 # niri's always-center-single-column.
 default_extent_fraction = 0.333
 
+# Workspaces start in scrolling (the default layout.mode, like niri). When one
+# is switched to master (Mod+Alt+3), the master area sits between two stacks;
+# new stack windows go to the emptier side.
+[layout.master]
+position = "center"
+
+# Focus fades (border colour; rule opacity and blur) at half the default
+# length. Springs ignore duration_ms: settling time scales with
+# 1/sqrt(stiffness), so 4 × the default 900 halves it.
+[animation.border]
+curve = "spring:1,3600"
+
+[animation.windows_opacity]
+curve = "spring:1,3600"
+
 [appearance]
 corner_radius = 12
 border_width = 3
@@ -44,6 +59,14 @@ match.app_id = '^com\.mitchellh\.ghostty$'
 blur = true
 blur_client_requests = false
 
+# No border on unfocused windows. Umbriel's border sits inside the layout
+# gap and the shadow starts outside it, so a transparent border leaves a
+# light ring of unshadowed wallpaper; with width 0 the shadow meets the
+# window. The gap between windows stays the same.
+[[window_rule]]
+match.is_focused = false
+border_width = 0
+
 # Teams and Obsidian open on hub (declared in Nix, per host); same app-ids as
 # the niri rule in modules/home/desktop/niri/workspaces.nix.
 [[window_rule]]
@@ -55,11 +78,11 @@ match.app_id = '^md\.Obsidian$'
 default_workspace = "hub"
 
 # Overrides of the packaged binds, by chord: the niri binds
-# (modules/home/desktop/niri/keybindings.nix) work here too, except
-# consume/expel. Packaged binds on keys niri doesn't use stay. No Umbriel
-# action for niri's Mod+Ctrl+R (reset height), Mod+Ctrl+C (centre visible
-# columns), Mod+Ctrl+F (expand to available width), Mod+Shift+N (rename
-# workspace). `spawn` runs the rest of the string through the shell.
+# (modules/home/desktop/niri/keybindings.nix) work here too. Packaged binds
+# on keys niri doesn't use stay. No Umbriel action for niri's Mod+Ctrl+R
+# (reset height), Mod+Ctrl+C (centre visible columns), Mod+Shift+N (rename
+# workspace); niri's Mod+Ctrl+F (expand to available width) is fullscreen
+# here. `spawn` runs the rest of the string through the shell.
 [keybinds]
 # Applications
 "Mod+T" = { action = "spawn ghostty +new-window", repeat = false }
@@ -89,6 +112,12 @@ default_workspace = "hub"
 "Mod+Ctrl+L" = "column-move-right"
 "Mod+Ctrl+Home" = "column-move-to-first"
 "Mod+Ctrl+End" = "column-move-to-last"
+# Consume/expel. Umbriel has no plain expel: Mod+Period splits a stacked
+# window out, but stacks a lone one into the column to its right.
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-from-right"
+"Mod+Period" = "window-consume-or-expel-right"
 "Mod+Ctrl+Shift+WheelDown" = { action = "column-move-right", cooldown_ms = 150 }
 "Mod+Ctrl+Shift+WheelUp" = { action = "column-move-left", cooldown_ms = 150 }
 
@@ -128,6 +157,8 @@ default_workspace = "hub"
 "Mod+Shift+R" = "window-cycle-secondary-extent"
 "Mod+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+# The packaged Mod+F / Mod+Ctrl+F (fullscreen / maximize), swapped.
+"Mod+Ctrl+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Minus" = "window-modify-primary-extent -0.1"
 "Mod+Equal" = "window-modify-primary-extent +0.1"
 "Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
