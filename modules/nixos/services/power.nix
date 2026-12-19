@@ -2,6 +2,22 @@
   flake.modules.nixos.base = {
     services.power-profiles-daemon.enable = true;
 
+    # Stop charging laptop batteries at 90% to slow wear. Writes the kernel's
+    # standard threshold (thinkpad_acpi on selenitic, cros_charge-control on
+    # amateria, see modules/hosts/amateria/battery.nix); a no-op on spire,
+    # which has no BAT* supply.
+    systemd.services.battery-charge-limit = {
+      description = "Limit laptop battery charge to 90%";
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig.Type = "oneshot";
+      script = ''
+        for f in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+          [ -e "$f" ] || continue
+          echo 90 > "$f"
+        done
+      '';
+    };
+
     # The Shokz OpenMeet UC dongle (3511:2f06) emits phantom KEY_POWER presses
     # when the headset powers on, which suspended the system ("screens go
     # black"). Device-level fixes are all worse: udev TAG-="power-switch" is
