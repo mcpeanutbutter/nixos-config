@@ -396,4 +396,6 @@ Common packages include:
 
 ## TODO
 
+- **Drop the `base16-schemes` overlay:** `modules/nixos/core/overlays.nix` pins tinted-theming/schemes to upstream `6f92e2d` (2026-11-30) because nixpkgs' snapshot (2026-01-15) lacks `mezcal` (spire's theme). After a `nix flake update`, comment out the override and check `nix eval --raw .#nixosConfigurations.spire.pkgs.base16-schemes.version`; once it is newer than `0-unstable-2026-11-30`, delete the override.
+
 - **Luciole colours via stylix:** once stylix has a `luciole` target (check `modules/` in the stylix input after `nix flake update stylix`), enable it (`stylix.targets.luciole.enable`, or rely on autoEnable) and drop the noctalia template workaround: set `theme.templates.enable_builtin_templates = false` and remove `builtin_ids = [ "luciole" ]` in `modules/home/noctalia/enable.nix`, then update the comments in `modules/home/programs/luciole.nix` and the `luciole` input bullet above.
