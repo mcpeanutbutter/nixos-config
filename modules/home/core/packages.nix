@@ -25,8 +25,8 @@
             handbrake
             htop
             inkscape
+            intellij-idea
             jdk
-            jetbrains.idea
             kind
             kubectl
             libreoffice
