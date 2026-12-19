@@ -30,6 +30,16 @@
             description = "fontconfig subpixel.rgba layout (per-host because monitor types vary).";
           };
 
+          idleSuspend = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = ''
+              Whether noctalia suspends the machine after the idle timeout.
+              When false the screen still locks and blanks, but the machine
+              stays awake (manual suspend from the session menu still works).
+            '';
+          };
+
           hardwareModule = lib.mkOption {
             type = lib.types.deferredModule;
             description = ''

@@ -1,7 +1,17 @@
+{ config, ... }:
+let
+  hostsCfg = config.hosts;
+in
 {
   flake.modules.homeManager.noctalia.imports = [
     (
-      { config, pkgs, ... }:
+      {
+        config,
+        osConfig,
+        lib,
+        pkgs,
+        ...
+      }:
       {
         # Home Manager's own module (since release-26.11).
         programs.noctalia = {
@@ -210,7 +220,8 @@
                 locked_timeout = 30;
               };
               # lock_before_suspend defaults to true, so this locks first.
-              suspend = {
+              # Off on hosts with idleSuspend = false (modules/meta/hosts.nix).
+              suspend = lib.mkIf hostsCfg.${osConfig.networking.hostName}.idleSuspend {
                 action = "suspend";
                 timeout = 900;
                 locked_timeout = 600;
