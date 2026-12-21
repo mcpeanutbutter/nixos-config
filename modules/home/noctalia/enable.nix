@@ -16,6 +16,11 @@ in
         # Home Manager's own module (since release-26.11).
         programs.noctalia = {
           enable = true;
+          # From unstable to match Umbriel (pkgs.unstable.umbriel 1.1.0), which
+          # sends session-wide workspace ids ("ws-6"). Stable's 5.6.0 expects
+          # "<output>:<n>" ids and so drops every window from the bar's taskbar
+          # under Umbriel; 5.8.0 matches windows to a bar by their output.
+          package = pkgs.unstable.noctalia;
           # Launched as a systemd user unit; see X-SwitchMethod below for why a
           # rebuild leaves it running.
           systemd.enable = true;

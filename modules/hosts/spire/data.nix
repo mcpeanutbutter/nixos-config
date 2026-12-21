@@ -2,7 +2,7 @@
 {
   hosts.spire = {
     system = "x86_64-linux";
-    theme = "mezcal";
+    theme = "lichen-chartreuse-dark";
     stateVersion = "25.11";
     subpixelLayout = "none"; # OLED display
     # Idle only locks and blanks. On 2026-12-19 an ACPI wakeup aborted an
